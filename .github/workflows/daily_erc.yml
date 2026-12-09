@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   generate-erc:
+
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -38,25 +39,11 @@ jobs:
         run: |
           python generate_erc.py
 
-      - name: Install rclone
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y rclone
-
-      - name: Configure Google Drive
-        env:
-          RCLONE_CONFIG_CONTENT: ${{ secrets.RCLONE_CONFIG }}
-        run: |
-          mkdir -p ~/.config/rclone
-          chmod 700 ~/.config/rclone
-          printf '%s\n' "$RCLONE_CONFIG_CONTENT" \
-            > ~/.config/rclone/rclone.conf
-          chmod 600 ~/.config/rclone/rclone.conf
-
       - name: Upload GeoTIFF to Google Drive
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
         run: |
-          rclone copyto \
-            output/ERC_TSA_latest.tif \
-            gdrive:Weather/ERC/ERC_TSA_latest.tif \
-            --checksum \
-            --retries 3
+          python upload_drive.py
