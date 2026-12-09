@@ -74,7 +74,7 @@ def upload_file():
     response = service.files().list(
         q=query,
         fields="nextPageToken, files(id, name)",
-        page_size=100
+        pageSize=100
     ).execute(num_retries=3)
 
     existing_files = response.get("files", [])
