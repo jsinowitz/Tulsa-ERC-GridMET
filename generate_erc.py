@@ -208,27 +208,70 @@ def get_latest_erc(cwa):
                         np.isfinite(grid) & (grid >= 0)
                     )
 
+                   
+                    # Explicitly assign spatial dimensions and CRS.
                     grid = grid.rio.set_spatial_dims(
                         x_dim="lon",
-                        y_dim="lat"
+                        y_dim="lat",
+                        inplace=False
                     )
-
-                    grid = grid.rio.write_crs("EPSG:4326")
-
+                    
+                    grid = grid.rio.write_crs(
+                        "EPSG:4326",
+                        inplace=False
+                    )
+                    
+                    grid = grid.rio.write_transform(
+                        inplace=False
+                    )
+                    
+                    print(f"Grid CRS: {grid.rio.crs}")
+                    print(f"Grid shape before clipping: {grid.shape}")
+                    
+                    # Clip ERC data to Tulsa CWA.
                     clipped = grid.rio.clip(
                         cwa.geometry.values,
-                        cwa.crs,
+                        crs="EPSG:4326",
                         drop=True,
                         all_touched=False
                     )
-
-                    # Determine expected pixels inside the CWA.
-                    mask = xr.ones_like(grid).rio.clip(
+                    
+                    # Create a separate coverage mask.
+                    mask = xr.ones_like(grid, dtype=np.float32)
+                    
+                    # Explicitly restore spatial metadata.
+                    mask = mask.rio.set_spatial_dims(
+                        x_dim="lon",
+                        y_dim="lat",
+                        inplace=False
+                    )
+                    
+                    mask = mask.rio.write_crs(
+                        "EPSG:4326",
+                        inplace=False
+                    )
+                    
+                    mask = mask.rio.write_transform(
+                        inplace=False
+                    )
+                    
+                    mask = mask.rio.write_nodata(
+                        np.nan,
+                        inplace=False
+                    )
+                    
+                    print(f"Mask CRS: {mask.rio.crs}")
+                    
+                    # Clip the coverage mask to Tulsa CWA.
+                    mask = mask.rio.clip(
                         cwa.geometry.values,
-                        cwa.crs,
+                        crs="EPSG:4326",
                         drop=True,
                         all_touched=False
                     )
+                    
+                    print(f"Grid shape after clipping: {clipped.shape}")
+
 
                     expected = np.isfinite(mask.values)
                     valid = np.isfinite(clipped.values)
