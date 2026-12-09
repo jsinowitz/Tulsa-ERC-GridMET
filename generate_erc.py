@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 import os
 import time
-
+import traceback
 import requests
 import numpy as np
 import pandas as pd
@@ -28,7 +28,7 @@ GRIDMET_URL = (
     "erc_{year}.nc#fillmismatch"
 )
 
-ERC_VARIABLE = "daily_mean_energy_release_component-g"
+ERC_VARIABLE = "energy_release_component-g"
 
 CWA_URL = (
     "https://mapservices.weather.noaa.gov/static/"
@@ -297,6 +297,7 @@ def get_latest_erc(cwa):
 
         except Exception as exc:
             print(f"Data retrieval failed: {exc}")
+            traceback.print_exc()
             errors.append(str(exc))
 
     raise RuntimeError(
